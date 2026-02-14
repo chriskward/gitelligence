@@ -66,7 +66,7 @@ def update_key(key):
     db.close()
 
 
-def update_usage(model, tokens_in, tokens_out)L
+def update_usage(model, tokens_in, tokens_out):
     db, crsr = _connect()
     crsr.execute('''
                  INSERT INTO usage (model, tokens_in, tokens_out)
