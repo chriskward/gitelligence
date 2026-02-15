@@ -8,14 +8,27 @@ from tabulate import tabulate
 parser = argparse.ArgumentParser(prog="GE", description="A Natural Language Git Interface")
 parser.add_argument('--display-cost', action="store_true", help="Display useage since last reset")
 parser.add_argument('--display-model', action="store_true", help="Display current LLM")
-parser.add_argument('--display-key', action="store_true", help="Display current API Key")
 parser.add_argument('--set-model', help="Select AWS Model")
-parser.add_argument('--set-key', help="Set AWS Bedrock API Key")
-parser.add_argument('instruction', help="Natural language instruction")
+parser.add_argument('instruction', nargs="?", help="Natural language Git instructions")
 
 def main():
+    db.initialise()
     args = parser.parse_args()
-    print(args)
+
+    if args.display_cost:
+        rows, headers = db.report_usage()
+        if rows:
+            print(tabulate(rows, headers=headers, tablefmt="grid"))
+        else:
+            print("No recorded usage")
+    
+    if args.display_model:
+        model = db.report_model()
+        print(model)
+
+    if args.set_model:
+        db.update_model(args.set_model)
+        print(f"Model set: {args.set_model}")
 
 
 if __name__ == "__main__":

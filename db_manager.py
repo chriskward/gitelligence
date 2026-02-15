@@ -16,14 +16,12 @@ def initialise():
                  model TEXT,
                  tokens_in INTEGER DEFAULT 0,
                  tokens_out INTEGER DEFAULT 0)
-                 )
                  ''')
     
     crsr.execute('''
                  CREATE TABLE IF NOT EXISTS model (
                   id INTEGER PRIMARY KEY CHECK (id = 1),
-                 model_name TEXT,
-                 api_key TEXT
+                 model_name TEXT
                  )
                  ''')
     
@@ -44,6 +42,14 @@ def report_usage():
     return rows, titles
 
 
+def report_model():
+    db, crsr = _connect()
+    crsr.execute("SELECT model_name FROM model WHERE id = 1")
+    result = crsr.fetchone()
+    db.close()
+    return result if result and result else "No model set"
+    
+
 def update_model(model):
     db, crsr = _connect()
     crsr.execute('''
@@ -51,17 +57,6 @@ def update_model(model):
                  SET model_name = ?
                  WHERE id = 1
                  ''', (model,))
-    db.commit()
-    db.close()
-
-
-def update_key(key):
-    db, crsr = _connect()
-    crsr.execute('''
-                 UPDATE model
-                 SET api_key = ?
-                 WHERE id = 1
-                 ''', (key,))
     db.commit()
     db.close()
 
