@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
+# argparser, update sqlite3 db and main entrypoint
+# for langgraph agent
+
 import argparse
 import db_manager as db
 import gitelligence as gi
-
 from tabulate import tabulate
 
 # CLI Argument Defintions
@@ -13,6 +15,9 @@ parser.add_argument('--display-model', action="store_true", help="Display curren
 parser.add_argument('--set-model', help="Select AWS Model")
 parser.add_argument('instruction', nargs="?", help="Natural language Git instructions")
 
+# Main program entrypoint, respond to command line flags
+# and if positional 'instruction' argument has been passed
+# invoke main program code in gitelligence.py
 def main():
     db.initialise()
     args = parser.parse_args()
@@ -38,6 +43,8 @@ def main():
 
     if args.instruction and not flag_passed:
         gi.instruction(args.instruction)
+
+
 
 if __name__ == "__main__":
     main()
