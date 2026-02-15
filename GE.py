@@ -2,6 +2,8 @@
 
 import argparse
 import db_manager as db
+import gitelligence as gi
+
 from tabulate import tabulate
 
 # CLI Argument Defintions
@@ -14,8 +16,10 @@ parser.add_argument('instruction', nargs="?", help="Natural language Git instruc
 def main():
     db.initialise()
     args = parser.parse_args()
+    flag_passed = False
 
     if args.display_cost:
+        flag_passed = True
         rows, headers = db.report_usage()
         if rows:
             print(tabulate(rows, headers=headers, tablefmt="grid"))
@@ -23,13 +27,17 @@ def main():
             print("No recorded usage")
     
     if args.display_model:
+        flag_passed = True
         model = db.report_model()
         print(model)
 
     if args.set_model:
+        flag_passed = True
         db.update_model(args.set_model)
         print(f"Model set: {args.set_model}")
 
+    if args.instruction and not flag_passed:
+        gi.instruction(args.instruction)
 
 if __name__ == "__main__":
     main()
