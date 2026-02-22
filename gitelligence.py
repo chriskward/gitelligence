@@ -37,59 +37,65 @@ def instruction(text, model_id) -> tuple[int,int]:
                 break
             elif x == "N":
                 additional_prompt = input("Please provide clarification :")
-                text = f"Users Request: {text}. Users additional feedback: {additional_prompt}"
+                text = f"{text}. Users additional feedback: {additional_prompt}"
             else:
                 print("Invalid Input")
         
         
-        # generate BASH / GIT commands
-        while not codegen_complete:
+    # generate BASH / GIT commands
+    while not codegen_complete:
 
-            system_prompt = ("You translate plain English stems into valid Ubunti Linux and Git commands.\n"
-                             "For each line of plain english text provided by the user, generate relevant BASH or GIT commands to action the line of text.\n"
-                             "If the user provides additional feedback, pay particular attention to this.\n"
-                             "Output only the raw commands and one valid command per line of output. Do not use any formatting, markdown or numbering and provide no explanation \n")
+        system_prompt = ("You translate plain English stems into valid Ubuntu Linux Terminal and Git commands.\n"
+                         "For each line of plain english text provided by the user, generate relevant BASH or GIT commands to action the line of text.\n"
+                         "If the user provides additional feedback, pay particular attention to this.\n"
+                         "Output only the raw commands and one valid command per line of output. Do not use any formatting, markdown or numbering and provide no explanation \n")
             
-            messages = [SystemMessage(content = system_prompt),
-                        HumanMessage(content=f"Plan English text provided by the user: {plan}")]
+        messages = [SystemMessage(content = system_prompt),
+                    HumanMessage(content=f"Plain English text provided by the user: {plan}")]
             
-            reply = chat.invoke(messages)
-            commands = reply.content
-            total_tokens_in += reply.usage_metadata.get('input_tokens',0)
-            total_tokens_out += reply.usage_metadata.get('output_tokens',0)
+        reply = chat.invoke(messages)
+        commands = reply.content
+        total_tokens_in += reply.usage_metadata.get('input_tokens',0)
+        total_tokens_out += reply.usage_metadata.get('output_tokens',0)
 
-            print(f"\n {commands} \n")
+        print(f"\n {commands} \n")
 
-            while True:
-                x = input("Proceed? (Y/N/Q): ").strip().upper()
-                if x == "Q":
-                    return total_tokens_in, total_tokens_out
-                elif x == "Y":
-                    codegen_complete = True
-                    break
-                elif x == "N":
-                    additional_prompt = input("Please provide clarification :")
-                    text = f"Plan English text provided by the user: {commands}. Users additional feedback: {additional_prompt}"
-                else:
-                    print("Invalid Input")
+        while True:
+            x = input("Proceed? (Y/N/Q): ").strip().upper()
+            if x == "Q":
+                return total_tokens_in, total_tokens_out
+            elif x == "Y":
+                codegen_complete = True
+                break
+            elif x == "N":
+                additional_prompt = input("Please provide clarification :")
+                plan = f"{plan}. Users additional feedback: {additional_prompt}"
+            else:
+                print("Invalid Input")
 
 
-        # Executing the generated commands    
-        joined_commands = commands.replace("\n", " && ")
+    # A bit of string processing for subprocess() 
+    list_commands = [line.strip() for line in commands.split("\n") if line.strip()]
+    joined_commands = " && ".join(list_commands)
         
-        try:
-            out = subprocess.run( joined_commands,
-                                 shell=True,
-                                 check=True,
-                                 text=True,
-                                 capture_output=True )
-            print(out)
+    # Then Executing the generated commands with graceful failure   
+    try:
+        out = subprocess.run( joined_commands,
+                              shell=True,
+                              check=True,
+                              text=True,
+                              capture_output=True )
+        if out.args:
+            print(out.args)
+        if out.stdout:
+            print(out.stdout)
+        if out.stderr:
+            print(out.stderr)
         
-        except subprocess.CalledProcessError as shell_error:
-            print(shell_error)
-        
+    except subprocess.CalledProcessError as shell_error:
+        print(shell_error)
         return total_tokens_in, total_tokens_out
         
-
+    return total_tokens_in, total_tokens_out
 
 

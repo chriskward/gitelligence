@@ -42,7 +42,8 @@ def main():
         print(f"Model set: {args.set_model}")
 
     if args.instruction and not flag_passed:
-        gi.instruction(args.instruction)
+        model, = db.report_model()
+        tokens_in, tokens_out = gi.instruction(args.instruction, model)
 
 
 

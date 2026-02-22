@@ -47,7 +47,7 @@ def report_model():
     crsr.execute("SELECT model_name FROM model WHERE id = 1")
     result = crsr.fetchone()
     db.close()
-    return result if result and result else "No model set"
+    return result if result and result else ("No model set",)
     
 
 def update_model(model):
