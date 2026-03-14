@@ -8,11 +8,13 @@ def instruction(text, model_id) -> tuple[int,int]:
     plan, commands = "", ""
     planning_complete, codegen_complete = False, False
 
+    #    $aws configure - req. both keys
     chat = ChatBedrock(model_id=model_id)
 
     # generate plain english plan
     while not planning_complete:
 
+        # not a tuple! replace triple quotes ''' '''maybe
         system_prompt = ("You are a helpful and logical assistant with knowledge of Git and The Linux Terminal.\n"
                          "Break the users request into a logical sequence of discrete steps for a Linux terminal in plain english not code.\n"
                          "If the user provides additional feedback, pay particular attention to this.\n"
@@ -23,7 +25,7 @@ def instruction(text, model_id) -> tuple[int,int]:
         
         reply = chat.invoke(messages)
         plan = reply.content
-        total_tokens_in += reply.usage_metadata.get('input_tokens',0)
+        total_tokens_in += reply.usage_metadata.get('input_tokens',0)       #llama model usage metadata?
         total_tokens_out += reply.usage_metadata.get('output_tokens',0)
 
         print(f"\n {plan} \n")
@@ -45,6 +47,7 @@ def instruction(text, model_id) -> tuple[int,int]:
     # generate BASH / GIT commands
     while not codegen_complete:
 
+        # concat the strings not a tuple!
         system_prompt = ("You translate plain English stems into valid Ubuntu Linux Terminal and Git commands.\n"
                          "For each line of plain english text provided by the user, generate relevant BASH or GIT commands to action the line of text.\n"
                          "If the user provides additional feedback, pay particular attention to this.\n"
@@ -75,7 +78,7 @@ def instruction(text, model_id) -> tuple[int,int]:
 
 
     # A bit of string processing for subprocess() 
-    list_commands = [line.strip() for line in commands.split("\n") if line.strip()]
+    list_commands = [line.strip() for line in commands.split("\n") if line.strip()]    # strip out occasional markdown - regex?
     joined_commands = " && ".join(list_commands)
         
     # Then Executing the generated commands with graceful failure   
